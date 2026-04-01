@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Overview <span>Dashboard</span>{% endblock %}
+{% block date_display %}{{ today.strftime('%b %d, %Y') }}{% endblock %}
+
+{% block content %}
+{% if session.role == 'admin' %}
+<!-- ADMIN DASHBOARD -->
+<div class="grid-4" style="margin-bottom:28px">
+  <div class="stat-card blue">
+    <div class="stat-icon"><i class="fas fa-users"></i></div>
+    <div class="stat-value">{{ admin_data.total_employees }}</div>
+    <div class="stat-label">Total Employees</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+    <div class="stat-value">{{ admin_data.present_today }}</div>
+    <div class="stat-label">Present Today</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+    <div class="stat-value">₹{{ "{:,.0f}".format(admin_data.total_sales) }}</div>
+    <div class="stat-label">Monthly Revenue</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon"><i class="fas fa-comment-exclamation"></i></div>
+    <div class="stat-value">{{ admin_data.pending_complaints }}</div>
+    <div class="stat-label">Pending Complaints</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Quick Actions</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <a href="{{ url_for('admin_performance') }}" class="btn btn-outline"><i class="fas fa-chart-bar"></i> View Employee Performance</a>
+      <a href="{{ url_for('admin_attendance') }}" class="btn btn-outline"><i class="fas fa-calendar-check"></i> Manage Attendance</a>
+      <a href="{{ url_for('admin_sales') }}" class="btn btn-outline"><i class="fas fa-chart-line"></i> Sales Overview</a>
+      <a href="{{ url_for('admin_complaints') }}" class="btn btn-outline"><i class="fas fa-comment-dots"></i> Review Complaints</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Sales Chart (Last 7 Days)</div>
+    <canvas id="adminChart" height="160"></canvas>
+  </div>
+</div>
+
+<script>
+fetch('/api/sales_chart').then(r=>r.json()).then(d=>{
+  new Chart(document.getElementById('adminChart'),{
+    type:'bar',
+    data:{
+      labels:d.labels,
+      datasets:[{
+        label:'Revenue (₹)',
+        data:d.values,
+        backgroundColor:'rgba(79,142,247,0.5)',
+        borderColor:'#4f8ef7',
+        borderWidth:2,
+        borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{color:'rgba(37,45,66,0.8)'},ticks:{color:'#6b7a99'}},
+        y:{grid:{color:'rgba(37,45,66,0.8)'},ticks:{color:'#6b7a99',callback:v=>'₹'+v}}
+      }
+    }
+  });
+});
+</script>
+
+{% else %}
+<!-- EMPLOYEE DASHBOARD -->
+<div class="grid-4" style="margin-bottom:28px">
+  <div class="stat-card blue">
+    <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+    <div class="stat-value">{{ att_summary.present or 0 }}</div>
+    <div class="stat-label">Present This Month</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon"><i class="fas fa-calendar-times"></i></div>
+    <div class="stat-value">{{ att_summary.absent or 0 }}</div>
+    <div class="stat-label">Absent This Month</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+    <div class="stat-value">₹{{ "{:,.0f}".format(weekly_sales) }}</div>
+    <div class="stat-label">Weekly Sales</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+    <div class="stat-value">₹{{ "{:,.0f}".format(monthly_sales) }}</div>
+    <div class="stat-label">Monthly Sales</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Today's Attendance</div>
+    {% if today_att %}
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Status</div>
+          <span class="status-badge status-{{ today_att.status }}">{{ today_att.status.replace('_',' ') }}</span>
+        </div>
+        {% if today_att.check_in %}
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Check In</div>
+          <div style="font-weight:600">{{ today_att.check_in }}</div>
+        </div>
+        {% endif %}
+        {% if today_att.check_out %}
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Check Out</div>
+          <div style="font-weight:600">{{ today_att.check_out }}</div>
+        </div>
+        {% endif %}
+      </div>
+      {% if not today_att.check_out %}
+      <form method="POST" action="{{ url_for('attendance') }}" style="margin-top:16px">
+        <input type="hidden" name="action" value="checkout">
+        <button class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt"></i> Check Out</button>
+      </form>
+      {% endif %}
+    {% else %}
+      <p style="color:var(--muted);margin-bottom:16px;font-size:14px">You haven't checked in yet today.</p>
+      <form method="POST" action="{{ url_for('attendance') }}">
+        <input type="hidden" name="action" value="checkin">
+        <button class="btn btn-success btn-sm"><i class="fas fa-sign-in-alt"></i> Check In Now</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Quick Actions</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <a href="{{ url_for('attendance') }}" class="btn btn-outline"><i class="fas fa-calendar"></i> View My Attendance</a>
+      <a href="{{ url_for('sales') }}" class="btn btn-outline"><i class="fas fa-plus-circle"></i> Log a Sale</a>
+      <a href="{{ url_for('complaints') }}" class="btn btn-outline"><i class="fas fa-comment-dots"></i> Submit Complaint</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Manage Complaints{% endblock %}
+{% block page_title %}Manage <span>Complaints</span>{% endblock %}
+
+{% block content %}
+<div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+  {% set statuses = ['pending','in_review','resolved','rejected'] %}
+  {% for s in statuses %}
+    {% set cnt = complaints|selectattr('status','eq',s)|list|length %}
+    <div class="stat-card {% if s=='pending' %}red{% elif s=='in_review' %}blue{% elif s=='resolved' %}green{% else %}purple{% endif %}" style="flex:1;min-width:160px">
+      <div class="stat-value">{{ cnt }}</div>
+      <div class="stat-label">{{ s.replace('_',' ') }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+{% for c in complaints %}
+<div class="card" style="margin-bottom:16px">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+        <strong style="font-size:16px">{{ c.title }}</strong>
+        <span class="status-badge status-{{ c.status }}">{{ c.status.replace('_',' ') }}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
+        <i class="fas fa-user"></i> {{ c.employee_name }} &nbsp;|&nbsp;
+        <i class="fas fa-building"></i> {{ c.department }} &nbsp;|&nbsp;
+        <i class="far fa-clock"></i> {{ c.created_at.strftime('%b %d, %Y %H:%M') if c.created_at else '' }}
+      </div>
+      <p style="color:rgba(232,234,240,0.75);font-size:14px;line-height:1.6">{{ c.description }}</p>
+      {% if c.admin_response %}
+      <div style="margin-top:12px;background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:8px;padding:12px;font-size:13px">
+        <div style="font-size:11px;color:var(--accent);font-weight:600;margin-bottom:4px">Your Response</div>
+        {{ c.admin_response }}
+      </div>
+      {% endif %}
+    </div>
+
+    <div style="min-width:260px">
+      <form method="POST" style="display:flex;flex-direction:column;gap:10px">
+        <input type="hidden" name="complaint_id" value="{{ c.id }}">
+        <div class="form-group" style="margin:0">
+          <label>Update Status</label>
+          <select name="status">
+            <option value="pending" {% if c.status=='pending' %}selected{% endif %}>Pending</option>
+            <option value="in_review" {% if c.status=='in_review' %}selected{% endif %}>In Review</option>
+            <option value="resolved" {% if c.status=='resolved' %}selected{% endif %}>Resolved</option>
+            <option value="rejected" {% if c.status=='rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Response / Notes</label>
+          <textarea name="response" rows="3" placeholder="Add a response to the employee...">{{ c.admin_response or '' }}</textarea>
+        </div>
+        <button class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Update</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:64px;color:var(--muted)">
+  <i class="fas fa-check-double" style="font-size:40px;opacity:0.3;display:block;margin-bottom:16px"></i>
+  No complaints submitted yet.
+</div>
+{% endfor %}
+{% endblock %}

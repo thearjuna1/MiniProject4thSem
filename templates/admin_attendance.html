@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Management{% endblock %}
+{% block page_title %}Attendance <span>Management</span>{% endblock %}
+{% block date_display %}{{ selected_date }}{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:24px">
+  <div class="card-title">Filter by Date</div>
+  <form method="GET" style="display:flex;gap:12px;align-items:flex-end">
+    <div class="form-group" style="margin:0;flex:1;max-width:260px">
+      <label>Select Date</label>
+      <input type="date" name="date" value="{{ selected_date }}">
+    </div>
+    <button class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="section-header">
+    <div class="section-title">All Employees — {{ selected_date }}</div>
+    <div style="display:flex;gap:8px">
+      {% set present_count = records|selectattr('status','eq','present')|list|length %}
+      {% set late_count = records|selectattr('status','eq','late')|list|length %}
+      <span class="status-badge status-present">{{ present_count }} Present</span>
+      <span class="status-badge status-late">{{ late_count }} Late</span>
+      <span class="status-badge status-absent">{{ records|selectattr('status','equalto',None)|list|length + records|selectattr('status','eq','absent')|list|length }} Absent</span>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td><strong>{{ r.name }}</strong></td>
+          <td><span style="font-size:12px;background:rgba(79,142,247,0.1);color:var(--accent);padding:3px 9px;border-radius:4px">{{ r.department }}</span></td>
+          <td>
+            {% if r.status %}
+              <span class="status-badge status-{{ r.status }}">{{ r.status.replace('_',' ') }}</span>
+            {% else %}
+              <span class="status-badge status-absent">Absent</span>
+            {% endif %}
+          </td>
+          <td>{{ r.check_in or '—' }}</td>
+          <td>{{ r.check_out or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px">No employees found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

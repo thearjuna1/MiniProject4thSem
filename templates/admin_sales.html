@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Sales Overview{% endblock %}
+{% block page_title %}Sales <span>Overview</span>{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="section-header">
+    <div class="section-title">Employee Sales Performance</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Weekly Sales</th>
+          <th>Monthly Sales</th>
+          <th>Total Transactions</th>
+          <th>Rank</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in employees %}
+        <tr>
+          <td style="color:var(--muted)">{{ loop.index }}</td>
+          <td><strong>{{ e.name }}</strong></td>
+          <td><span style="font-size:12px;background:rgba(79,142,247,0.1);color:var(--accent);padding:3px 9px;border-radius:4px">{{ e.department }}</span></td>
+          <td style="color:var(--green);font-weight:600">₹{{ "{:,.0f}".format(e.weekly) }}</td>
+          <td style="color:var(--accent);font-weight:600">₹{{ "{:,.0f}".format(e.monthly) }}</td>
+          <td style="color:var(--muted)">{{ e.total_sales }}</td>
+          <td>
+            {% if loop.index == 1 %}
+              <span style="color:#fbbf24;font-size:18px">🥇</span>
+            {% elif loop.index == 2 %}
+              <span style="font-size:18px">🥈</span>
+            {% elif loop.index == 3 %}
+              <span style="font-size:18px">🥉</span>
+            {% else %}
+              <span style="color:var(--muted)">#{{ loop.index }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px">No employees found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

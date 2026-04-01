@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}My Attendance{% endblock %}
+{% block page_title %}My <span>Attendance</span>{% endblock %}
+{% block date_display %}{{ today.strftime('%b %d, %Y') }}{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:24px">
+  <div class="card">
+    <div class="card-title">Today — {{ today.strftime('%A, %B %d') }}</div>
+    {% if today_rec %}
+      <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:20px">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Status</div>
+          <span class="status-badge status-{{ today_rec.status }}">{{ today_rec.status.replace('_',' ') }}</span>
+        </div>
+        {% if today_rec.check_in %}
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Check In</div>
+          <div style="font-size:18px;font-family:'Syne',sans-serif;font-weight:700;color:var(--green)">{{ today_rec.check_in }}</div>
+        </div>
+        {% endif %}
+        {% if today_rec.check_out %}
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Check Out</div>
+          <div style="font-size:18px;font-family:'Syne',sans-serif;font-weight:700;color:var(--red)">{{ today_rec.check_out }}</div>
+        </div>
+        {% endif %}
+      </div>
+      {% if not today_rec.check_out %}
+      <form method="POST">
+        <input type="hidden" name="action" value="checkout">
+        <button class="btn btn-danger"><i class="fas fa-sign-out-alt"></i> Check Out</button>
+      </form>
+      {% else %}
+        <div style="padding:12px;background:rgba(34,211,165,0.08);border:1px solid rgba(34,211,165,0.2);border-radius:8px;font-size:13px;color:var(--green)">
+          <i class="fas fa-check-circle"></i> Attendance complete for today!
+        </div>
+      {% endif %}
+    {% else %}
+      <p style="color:var(--muted);font-size:14px;margin-bottom:20px">Not checked in yet. Checking in before 10:00 AM marks you as <strong>Present</strong>, after that as <strong>Late</strong>.</p>
+      <form method="POST">
+        <input type="hidden" name="action" value="checkin">
+        <button class="btn btn-success"><i class="fas fa-sign-in-alt"></i> Check In Now</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">This Month Summary</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      {% set total = records|length %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(34,211,165,0.08);border-radius:8px">
+        <span style="font-size:14px"><i class="fas fa-check-circle" style="color:var(--green)"></i> Present</span>
+        <strong style="color:var(--green)">{{ records|selectattr('status','eq','present')|list|length }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(244,63,94,0.08);border-radius:8px">
+        <span style="font-size:14px"><i class="fas fa-times-circle" style="color:var(--red)"></i> Absent</span>
+        <strong style="color:var(--red)">{{ records|selectattr('status','eq','absent')|list|length }}</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(251,191,36,0.08);border-radius:8px">
+        <span style="font-size:14px"><i class="fas fa-clock" style="color:var(--yellow)"></i> Late</span>
+        <strong style="color:var(--yellow)">{{ records|selectattr('status','eq','late')|list|length }}</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-header">
+    <div class="section-title">Attendance History <span style="font-size:14px;color:var(--muted);font-family:'DM Sans'">(Last 30 days)</span></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Day</th>
+          <th>Status</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Hours</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td><strong>{{ r.date }}</strong></td>
+          <td style="color:var(--muted)">{{ r.date.strftime('%A') if r.date else '—' }}</td>
+          <td><span class="status-badge status-{{ r.status }}">{{ r.status.replace('_',' ') }}</span></td>
+          <td>{{ r.check_in or '—' }}</td>
+          <td>{{ r.check_out or '—' }}</td>
+          <td style="color:var(--muted)">
+            {% if r.check_in and r.check_out %}
+              {% set cin = r.check_in.seconds if r.check_in else 0 %}
+              {% set cout = r.check_out.seconds if r.check_out else 0 %}
+              {{ "%.1f"|format((cout - cin) / 3600) }}h
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">No attendance records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

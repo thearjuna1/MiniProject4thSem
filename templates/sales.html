@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}My Sales{% endblock %}
+{% block page_title %}My <span>Sales</span>{% endblock %}
+{% block date_display %}{{ today.strftime('%b %d, %Y') }}{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:24px">
+  <div class="card">
+    <div class="card-title">Log New Sale</div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Amount (₹)</label>
+        <input type="number" name="amount" placeholder="e.g. 15000" step="0.01" min="0" required>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" name="description" placeholder="Client name / product / deal details">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" name="sale_date" value="{{ today }}">
+      </div>
+      <button class="btn btn-primary btn-full"><i class="fas fa-plus-circle"></i> Record Sale</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Sales Chart (Last 7 Days)</div>
+    <canvas id="salesChart" height="200"></canvas>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">This Week</div>
+      <span style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--green)">
+        ₹{{ "{:,.0f}".format(weekly|sum(attribute='amount')) }}
+      </span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead>
+        <tbody>
+          {% for s in weekly %}
+          <tr>
+            <td style="color:var(--muted)">{{ s.sale_date }}</td>
+            <td>{{ s.description or '—' }}</td>
+            <td><strong style="color:var(--green)">₹{{ "{:,.2f}".format(s.amount) }}</strong></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">No sales this week.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">This Month</div>
+      <span style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--accent)">
+        ₹{{ "{:,.0f}".format(monthly|sum(attribute='amount')) }}
+      </span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead>
+        <tbody>
+          {% for s in monthly %}
+          <tr>
+            <td style="color:var(--muted)">{{ s.sale_date }}</td>
+            <td>{{ s.description or '—' }}</td>
+            <td><strong style="color:var(--accent)">₹{{ "{:,.2f}".format(s.amount) }}</strong></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">No sales this month.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const labels = {{ labels|tojson | safe }};
+const values = {{ values|tojson | safe }};
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  new Chart(document.getElementById('salesChart'), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: '₹ Sales',
+        data: values,
+        borderColor: '#22d3a5',
+        backgroundColor: 'rgba(34,211,165,0.08)',
+        borderWidth: 2.5,
+        tension: 0.4,
+        fill: true
+      }]
+    }
+  });
+
+});
+</script>
+{% endblock %}

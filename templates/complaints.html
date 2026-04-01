@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}My Complaints{% endblock %}
+{% block page_title %}My <span>Complaints</span>{% endblock %}
+
+{% block content %}
+<div class="grid-2" style="margin-bottom:24px">
+  <div class="card">
+    <div class="card-title">Submit New Complaint</div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Subject / Title</label>
+        <input type="text" name="title" placeholder="Brief subject of your complaint" required>
+      </div>
+      <div class="form-group">
+        <label>Detailed Description</label>
+        <textarea name="description" placeholder="Describe your complaint in detail..." required></textarea>
+      </div>
+      <button class="btn btn-primary btn-full"><i class="fas fa-paper-plane"></i> Submit Complaint</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Status Guide</div>
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="status-badge status-pending">Pending</span>
+        <span style="color:var(--muted)">Complaint submitted, awaiting review</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="status-badge status-in_review">In Review</span>
+        <span style="color:var(--muted)">Admin is reviewing your complaint</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="status-badge status-resolved">Resolved</span>
+        <span style="color:var(--muted)">Complaint has been resolved</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="status-badge status-rejected">Rejected</span>
+        <span style="color:var(--muted)">Complaint could not be addressed</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title" style="margin-bottom:20px">My Complaint History</div>
+  {% for c in complaints %}
+  <div style="border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px;transition:border-color 0.2s"
+       onmouseenter="this.style.borderColor='var(--accent)'" onmouseleave="this.style.borderColor='var(--border)'">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div style="font-weight:600;font-size:15px">{{ c.title }}</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="status-badge status-{{ c.status }}">{{ c.status.replace('_',' ') }}</span>
+        <span style="font-size:12px;color:var(--muted)">{{ c.created_at.strftime('%b %d, %Y') if c.created_at else '' }}</span>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:{% if c.admin_response %}12px{% else %}0{% endif %}">
+      {{ c.description }}
+    </p>
+    {% if c.admin_response %}
+    <div style="background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:8px;padding:12px;font-size:13px">
+      <div style="font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">
+        <i class="fas fa-reply"></i> Admin Response
+      </div>
+      {{ c.admin_response }}
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div style="text-align:center;color:var(--muted);padding:48px">
+    <i class="fas fa-comment-slash" style="font-size:32px;opacity:0.3;display:block;margin-bottom:12px"></i>
+    No complaints submitted yet.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block auth_content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGOP — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{--bg:#0c0f1a;--surface:#141827;--surface2:#1c2235;--border:#252d42;--accent:#4f8ef7;--accent2:#7c3aed;--green:#22d3a5;--red:#f43f5e;--text:#e8eaf0;--muted:#6b7a99;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center}
+body::before{content:'';position:fixed;top:-40%;left:-20%;width:700px;height:700px;background:radial-gradient(circle,rgba(79,142,247,0.07),transparent 60%);pointer-events:none}
+body::after{content:'';position:fixed;bottom:-40%;right:-20%;width:600px;height:600px;background:radial-gradient(circle,rgba(124,58,237,0.07),transparent 60%);pointer-events:none}
+.auth-wrap{display:flex;width:860px;min-height:540px;border-radius:20px;overflow:hidden;border:1px solid var(--border);position:relative;z-index:1}
+.auth-left{flex:1;background:linear-gradient(145deg,rgba(79,142,247,0.15),rgba(124,58,237,0.2));padding:48px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--border);position:relative;overflow:hidden}
+.auth-left::after{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.15)}
+.brand{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-sub{font-size:13px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:6px}
+.left-features{list-style:none;display:flex;flex-direction:column;gap:16px}
+.left-features li{display:flex;align-items:center;gap:12px;font-size:14px;color:rgba(232,234,240,0.7)}
+.left-features li i{color:var(--accent);font-size:15px;width:20px}
+.auth-right{flex:1;background:var(--surface);padding:48px}
+.auth-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;margin-bottom:6px}
+.auth-sub{font-size:14px;color:var(--muted);margin-bottom:32px}
+.form-group{margin-bottom:18px}
+label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:7px}
+input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:13px 16px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;transition:border-color 0.2s}
+input:focus{outline:none;border-color:var(--accent)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;margin-top:6px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#3a7af0);color:#fff}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(79,142,247,0.3)}
+.auth-link{text-align:center;margin-top:20px;font-size:14px;color:var(--muted)}
+.auth-link a{color:var(--accent);text-decoration:none;font-weight:600}
+.demo-box{background:var(--surface2);border:1px dashed var(--border);border-radius:8px;padding:12px 14px;margin-top:20px;font-size:12px;color:var(--muted);line-height:1.8}
+.demo-box strong{color:var(--text)}
+.alert{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px;background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.3);color:#f43f5e}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-left">
+    <div>
+      <div class="brand">SIGOP</div>
+      <div class="brand-sub">Smart Governance Platform</div>
+    </div>
+    <ul class="left-features">
+      <li><i class="fas fa-shield-alt"></i> Role-based access control</li>
+      <li><i class="fas fa-calendar-check"></i> Attendance tracking</li>
+      <li><i class="fas fa-chart-line"></i> Sales performance analytics</li>
+      <li><i class="fas fa-comment-dots"></i> Complaint management</li>
+      <li><i class="fas fa-tachometer-alt"></i> Real-time dashboards</li>
+    </ul>
+    <div style="font-size:12px;color:var(--muted)">© 2024 SIGOP Platform</div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in to your account to continue</div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="alert">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="POST">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button class="btn btn-primary" type="submit"><i class="fas fa-sign-in-alt"></i> Sign In</button>
+    </form>
+    <div class="auth-link">
+      Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+    </div>
+    <div class="demo-box">
+      <strong>Demo Admin:</strong> admin@sigop.com / admin123
+    </div>
+  </div>
+</div>
+</body>
+</html>
+{% endblock %}
